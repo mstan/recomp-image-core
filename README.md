@@ -37,3 +37,21 @@ Images can mount without ISO9660, which permits sector access to other console f
 ## Validation and limits
 
 Synthetic source-only tests cover original reader geometry, mixed tracks, stored/virtual gaps, SBI Q, ISO9660 lookup, raw Mode1, Mode2 Form2, identity repeatability/change, unchanged source bytes, C interoperability, malformed directories, invalid indices and an uncompressed CHD-v5 fixture. These are component results, not console boot/gameplay or real-compressed-CHD acceptance. Preserve donor licenses and see `PROVENANCE.md`.
+
+## Used by
+
+Public repositories that pin this core as a submodule today:
+
+- [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) — Sony PlayStation
+- [segacdrecomp](https://github.com/mstan/segacdrecomp) — Sega CD
+- [xboxllr](https://github.com/mstan/xboxllr) — original Xbox
+
+---
+
+<p align="center">
+  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
+</p>
