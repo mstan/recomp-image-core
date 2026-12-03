@@ -223,9 +223,21 @@ RawSector CachedCueDisc::read_raw(uint32_t lba)
     return sector;
 }
 
+void CachedCueDisc::set_sector_view(CueSectorView view, void *user) noexcept
+{
+    sector_view_ = view;
+    sector_view_user_ = user;
+}
+
 void CachedCueDisc::read_raw(uint32_t lba, uint8_t sector[2352])
 {
     const auto &track = track_at(lba);
+    if (sector_view_) {
+        if (const uint8_t *view = sector_view_(sector_view_user_,lba)) {
+            std::copy_n(view,2352,sector);
+            return;
+        }
+    }
     const auto offset = static_cast<uint64_t>(lba - track.pregap_lba) * 2352;
     files_[&track - tracks_.data()]->read(offset, sector);
 }
@@ -233,6 +245,10 @@ void CachedCueDisc::read_raw(uint32_t lba, uint8_t sector[2352])
 const uint8_t *CachedCueDisc::view_raw(uint32_t lba) const
 {
     const auto &track = track_at(lba);
+    if (sector_view_) {
+        if (const uint8_t *view = sector_view_(sector_view_user_,lba))
+            return view;
+    }
     const auto offset = static_cast<uint64_t>(lba - track.pregap_lba) * 2352;
     return files_[&track - tracks_.data()]->view(offset);
 }
@@ -242,12 +258,10 @@ DataSector CachedCueDisc::read_mode1(uint32_t lba)
     const auto &track = track_at(lba);
     if (track.type != TrackType::mode1 || lba < track.start_lba)
         throw std::out_of_range("Sector is outside a MODE1 data track");
-    const auto offset = static_cast<uint64_t>(lba - track.pregap_lba) * 2352;
-    const auto &file = files_[&track - tracks_.data()];
     RawSector storage;
-    const uint8_t *sector = file->view(offset);
+    const uint8_t *sector = view_raw(lba);
     if (!sector) {
-        file->read(offset, storage.data());
+        read_raw(lba, storage.data());
         sector = storage.data();
     }
     constexpr std::array<uint8_t, 12> sync = {0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 0};
