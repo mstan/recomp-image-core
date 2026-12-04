@@ -28,6 +28,7 @@ struct DiscFile {
 
 using RawSector = std::array<uint8_t, 2352>;
 using DataSector = std::array<uint8_t, 2048>;
+using CueSectorView = const uint8_t *(*)(void *user, uint32_t lba);
 
 // Supports a single session of one BINARY file per track and embedded pregaps.
 class CachedCueDisc {
@@ -38,6 +39,10 @@ public:
     CachedCueDisc &operator=(CachedCueDisc &&) noexcept;
 
     const std::vector<Track> &tracks() const { return tracks_; }
+    // A caller-owned loaded-image overlay. Null means use the original
+    // sector. Returned 2352-byte buffers retain the normal view lifetime;
+    // callers serialize changes with reads. Disk files remain read-only.
+    void set_sector_view(CueSectorView view, void *user) noexcept;
     void cache_tracks();
     RawSector read_raw(uint32_t lba);
     void read_raw(uint32_t lba, uint8_t sector[2352]);
@@ -54,6 +59,8 @@ private:
     std::vector<Track> tracks_;
     struct TrackFile;
     std::vector<std::unique_ptr<TrackFile>> files_;
+    CueSectorView sector_view_ = nullptr;
+    void *sector_view_user_ = nullptr;
 };
 
 } // namespace recomp_image
